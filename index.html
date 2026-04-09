@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brasil Solução - Investimento Inteligente em Consórcio Imobiliário</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Compressão global das seções (exceto stats-bar) ── */
+    .section          { padding-block: 40px !important; }
+    .section-header   { margin-bottom: 24px !important; }
+    .section-header p { margin-top: 6px !important; }
+    .hero             { padding-block: 60px 48px !important; }
+    .section--cta     { padding-block: 32px !important; }
+    .grid             { gap: 16px !important; }
+
+    /* stats-bar: mantém espaço original */
+    .stats-bar        { padding-block: 20px; }
+
+    /* ── Hero: grade de fotos ── */
+    .hero__photos {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+    .hero__photos-top {
+      display: flex;
+      gap: 10px;
+    }
+    .hero__photo {
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #d4f0f3 0%, #9ed8e0 100%);
+      flex-shrink: 0;
+    }
+    .hero__photo--sm {
+      flex: 1;
+      aspect-ratio: 1 / 1;
+    }
+    .hero__photo--lg {
+      width: 100%;
+      aspect-ratio: 16 / 6;
+    }
+    .hero__photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ── Carrossel infinito de planos ── */
+    .carousel-wrap  { overflow: hidden; padding-top: 20px; }
+    .carousel-track {
+      display: flex;
+      gap: 20px;
+      transition: transform 0.42s cubic-bezier(.4,0,.2,1);
+    }
+    .carousel-track .card--plan {
+      flex: none;                    /* largura setada via JS */
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 28px 24px !important;
+      box-sizing: border-box;
+    }
+    .carousel-track .card--plan .icon-box { margin-bottom: 0; }
+    .carousel-track .card--plan .plan__label {
+      font-size: .78rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      opacity: .65;
+      margin: 0;
+    }
+    .carousel-track .card--plan .plan__value {
+      font-size: 2rem !important;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0 !important;
+    }
+    .carousel-track .card--plan .plan__details {
+      display: flex;
+      gap: 16px;
+      margin: 0 !important;
+      padding: 14px 0;
+      border-top: 1px solid rgba(0,0,0,.07);
+      border-bottom: 1px solid rgba(0,0,0,.07);
+    }
+    .carousel-track .card--plan .plan__details > div {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .carousel-track .card--plan .plan__details small {
+      font-size: .75rem;
+      opacity: .55;
+    }
+    .carousel-track .card--plan .plan__details strong {
+      font-size: 1.05rem;
+    }
+    .carousel-track .card--plan .pill--sm { align-self: flex-start; }
+    .carousel-track .card--plan .btn--full { margin-top: auto; }
+
+    .carousel-nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .carousel-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan, #2cbcc8);
+      background: transparent;
+      color: var(--cyan, #2cbcc8);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, color .2s;
+      line-height: 1;
+    }
+    .carousel-btn:hover { background: var(--cyan, #2cbcc8); color: #fff; }
+    .carousel-dots  { display: flex; gap: 7px; align-items: center; }
+    .carousel-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #c8e8ec;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+    .carousel-dot.active { background: var(--cyan, #2cbcc8); transform: scale(1.35); }
+
+    /* ── Footer simples centralizado ── */
+    .footer { padding: 24px 0 !important; }
+    .footer__simple { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+    .footer__copy { font-size: .72rem; color: var(--g500); }
+
+    @media (max-width: 767px) {
+      .carousel-track .card--plan { flex: 0 0 100%; }
+      .hero__photos-top { gap: 8px; }
+      .hero__photo--sm  { aspect-ratio: 4/3; }
+    }
+
+
+    /* ── Imagem de fundo Simulação ── */
+    .simulacao-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.13;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+    #simulacao .container { position: relative; z-index: 1; }
+    /* ── Simulação: layout 2 colunas ── */
+    .simulacao-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(32px, 5vw, 72px);
+    }
+    .simulacao-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding-top: 8px;
+    }
+    .simulacao-text h2 {
+      font-size: clamp(1.5rem, 3.5vw, 2.35rem);
+      font-weight: 800;
+      color: var(--g900);
+      margin-bottom: 10px;
+      line-height: 1.2;
+      letter-spacing: -.3px;
+    }
+    .simulacao-text p {
+      font-size: clamp(.88rem, 1.5vw, 1rem);
+      color: var(--g500);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .badges--left { justify-content: flex-start !important; margin-top: 0 !important; }
+    .simulacao-form-wrap { flex: 0 0 clamp(320px, 45%, 560px); }
+    .simulacao-form-wrap .form { margin: 0; max-width: none; }
+    @media (max-width: 767px) {
+      .simulacao-layout { flex-direction: column; }
+      .simulacao-form-wrap { flex: none; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="#" class="logo">
+        <img src="C:/Users/AZX-SDR-001/Documents/BRSLEC/img/logoheader.png" alt="Brasil Solução" style="height:36px; width:auto; object-fit:contain; display:block;">
+      </a>
+      <nav class="nav" id="nav">
+        <a href="#como-funciona">Como Funciona</a>
+        <a href="#vantagens">Vantagens</a>
+        <a href="#planos">Planos</a>
+        <a href="#simulacao">Simulação</a>
+      </nav>
+      <a href="#simulacao" class="btn btn--accent btn--sm header__cta">Simular Agora</a>
+      <button class="hamburger" id="hamburger" aria-label="Abrir menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__text">
+        <span class="pill pill--subtle">Regulamentado pelo Bacen</span>
+        <h1>Invista no seu futuro com <span class="highlight">estratégia</span> e <span class="highlight">inteligência</span></h1>
+        <p class="hero__sub">O consórcio é a forma mais inteligente de construir patrimônio. Receba um diagnóstico personalizado, compare administradoras e conte com orientação estratégica até a contemplação.</p>
+        <div class="hero__buttons">
+          <a href="#simulacao" class="btn btn--accent btn--lg">Simule um plano agora &rarr;</a>
+          <a href="#simulacao" class="btn btn--outline">Fale com um especialista</a>
+        </div>
+      </div>
+
+      <!-- Substituição: grade de 3 fotos -->
+      <div class="hero__visual">
+        <div class="hero__photos">
+          <div class="hero__photos-top">
+            <div class="hero__photo hero__photo--sm">
+              <img src="C:/Users/AZX-SDR-001/Documents/BRSLEC/img/img1.png" alt="Imóvel 1">
+            </div>
+            <div class="hero__photo hero__photo--sm">
+              <img src="C:/Users/AZX-SDR-001/Documents/BRSLEC/img/img2.png" alt="Imóvel 2">
+            </div>
+          </div>
+          <div class="hero__photo hero__photo--lg">
+            <img src="C:/Users/AZX-SDR-001/Documents/BRSLEC/img/img3.png" alt="Imóvel destaque">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="container stats-bar__inner">
+      <div class="stat">
+        <div class="icon-box icon-box--sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><strong>240 meses</strong><span>Prazo máximo</span></div>
+      </div>
+      <div class="stat">
+        <div class="icon-box icon-box--sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div><strong>Diagnóstico</strong><span>Personalizado</span></div>
+      </div>
+      <div class="stat">
+        <div class="icon-box icon-box--sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div><strong>0% Juros</strong><span>Sem taxas</span></div>
+      </div>
+      <div class="stat">
+        <div class="icon-box icon-box--sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div><strong>Bacen</strong><span>Regulamentado</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMO FUNCIONA -->
+  <section class="section" id="como-funciona">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill">Passo a passo</span>
+        <h2>Estratégico e personalizado</h2>
+        <p>Um processo pensado para maximizar suas chances de contemplação com acompanhamento de especialistas.</p>
+      </div>
+      <div class="grid grid--4">
+        <div class="card card--step reveal">
+          <span class="card__number">1</span>
+          <div class="icon-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <h3>Simulação personalizada</h3>
+          <p>Analisamos seu perfil e objetivos para montar uma simulação sob medida com as melhores administradoras.</p>
+        </div>
+        <div class="card card--step reveal">
+          <span class="card__number">2</span>
+          <div class="icon-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>Garanta vaga no grupo</h3>
+          <p>Escolhemos o grupo ideal para seu perfil, garantindo as melhores condições de crédito e parcela.</p>
+        </div>
+        <div class="card card--step reveal">
+          <span class="card__number">3</span>
+          <div class="icon-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+          <h3>Assembleias com estratégia</h3>
+          <p>Orientamos sobre os melhores momentos para dar lances e acelerar sua contemplação.</p>
+        </div>
+        <div class="card card--step reveal">
+          <span class="card__number">4</span>
+          <div class="icon-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+          <h3>Utilize o crédito</h3>
+          <p>Use a carta de crédito para comprar, construir, reformar ou investir no imóvel dos seus sonhos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VANTAGENS -->
+  <section class="section section--alt" id="vantagens">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill">Diferenciais</span>
+        <h2>Por que escolher a Brasil Solução?</h2>
+        <p>Investimento inteligente aliado a consultoria especializada para seu patrimônio crescer com segurança.</p>
+      </div>
+      <div class="grid grid--2">
+        <div class="card card--dark reveal">
+          <div class="card__head">
+            <div class="icon-box icon-box--glass"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+            <h3>Investimento inteligente</h3>
+          </div>
+          <ul class="check-list">
+            <li>Construa patrimônio de forma planejada e sem juros</li>
+            <li>Compra inteligente: pague menos que no financiamento</li>
+            <li>Parcelas reduzidas até a contemplação</li>
+            <li>Possibilidade de usar FGTS como lance</li>
+            <li>Disciplina financeira e valorização do dinheiro</li>
+          </ul>
+        </div>
+        <div class="card card--light reveal">
+          <div class="card__head">
+            <div class="icon-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <h3>Consultoria personalizada</h3>
+          </div>
+          <ul class="check-list">
+            <li>Administradoras autorizadas pelo Bacen</li>
+            <li>Comparamos as melhores opções do mercado</li>
+            <li>Orientação especializada em cada etapa</li>
+            <li>Estratégias personalizadas para contemplação</li>
+            <li>Acompanhamento transparente do início ao crédito</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANOS -->
+  <section class="section" id="planos">
+    <div class="container">
+      <div class="section-header">
+        <span class="pill">Planos</span>
+        <h2>Conheça nossos planos de consórcio</h2>
+        <p>Parcelas que cabem no seu bolso para investir no futuro com tranquilidade.</p>
+      </div>
+
+      <!-- Carrossel -->
+      <div class="carousel-wrap">
+        <div class="carousel-track" id="plansTrack">
+
+          <div class="card card--plan">
+            <div class="icon-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <small class="plan__label">Crédito total</small>
+            <strong class="plan__value">R$ 200.000</strong>
+            <div class="plan__details">
+              <div><small>Parcela</small><strong>R$ 700</strong></div>
+              <div><small>Prazo</small><strong>15 anos</strong></div>
+            </div>
+            <span class="pill pill--sm">Terreno e entrada</span>
+            <a href="#simulacao" class="btn btn--outline btn--full">Simular este Plano &rarr;</a>
+          </div>
+
+          <div class="card card--plan card--featured">
+            <span class="card__badge">Mais procurado</span>
+            <div class="icon-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="6" width="22" height="15" rx="2"/><path d="M1 10h22"/><rect x="4" y="2" width="16" height="4" rx="1"/></svg></div>
+            <small class="plan__label">Crédito total</small>
+            <strong class="plan__value">R$ 400.000</strong>
+            <div class="plan__details">
+              <div><small>Parcela</small><strong>R$ 1.400</strong></div>
+              <div><small>Prazo</small><strong>15 anos</strong></div>
+            </div>
+            <span class="pill pill--sm">Casa ou apartamento</span>
+            <a href="#simulacao" class="btn btn--accent btn--full">Simular este Plano &rarr;</a>
+          </div>
+
+          <div class="card card--plan">
+            <div class="icon-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 20h20"/><rect x="4" y="8" width="16" height="12" rx="1"/><path d="M12 8V4"/><path d="M8 4h8"/></svg></div>
+            <small class="plan__label">Crédito total</small>
+            <strong class="plan__value">R$ 600.000</strong>
+            <div class="plan__details">
+              <div><small>Parcela</small><strong>R$ 2.100</strong></div>
+              <div><small>Prazo</small><strong>15 anos</strong></div>
+            </div>
+            <span class="pill pill--sm">Construção ou reforma</span>
+            <a href="#simulacao" class="btn btn--outline btn--full">Simular este Plano &rarr;</a>
+          </div>
+
+          <div class="card card--plan">
+            <div class="icon-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="15" r="3"/></svg></div>
+            <small class="plan__label">Crédito total</small>
+            <strong class="plan__value">R$ 800.000</strong>
+            <div class="plan__details">
+              <div><small>Parcela</small><strong>R$ 2.800</strong></div>
+              <div><small>Prazo</small><strong>15 anos</strong></div>
+            </div>
+            <span class="pill pill--sm">Imóvel de alto padrão</span>
+            <a href="#simulacao" class="btn btn--outline btn--full">Simular este Plano &rarr;</a>
+          </div>
+
+          <div class="card card--plan">
+            <div class="icon-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <small class="plan__label">Crédito total</small>
+            <strong class="plan__value">R$ 1.000.000</strong>
+            <div class="plan__details">
+              <div><small>Parcela</small><strong>R$ 2.800</strong></div>
+              <div><small>Prazo</small><strong>20 anos</strong></div>
+            </div>
+            <span class="pill pill--sm">Investimento imobiliário</span>
+            <a href="#simulacao" class="btn btn--outline btn--full">Simular este Plano &rarr;</a>
+          </div>
+
+        </div><!-- /.carousel-track -->
+      </div><!-- /.carousel-wrap -->
+
+      <div class="carousel-nav">
+        <button class="carousel-btn" id="prevPlan" aria-label="Anterior">&#8592;</button>
+        <div class="carousel-dots" id="planDots"></div>
+        <button class="carousel-btn" id="nextPlan" aria-label="Próximo">&#8594;</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section section--cta">
+    <div class="container">
+      <div class="cta reveal">
+        <div class="cta__text">
+          <h2>Pronto para investir no seu futuro?</h2>
+          <p>Receba uma simulação gratuita e personalizada em poucos minutos.</p>
+        </div>
+        <a href="#simulacao" class="btn btn--white btn--lg">Simular agora &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMULÁRIO -->
+  <section class="section section--alt" id="simulacao" style="position:relative; overflow:hidden;">
+  <img src="C:/Users/AZX-SDR-001/Documents/BRSLEC/img/imgform.png" alt="" aria-hidden="true" class="simulacao-bg">
+    <div class="container">
+      <div class="simulacao-layout">
+        <div class="simulacao-text">
+          <span class="pill">Simulação</span>
+          <h2>Simule seu projeto agora</h2>
+          <p>Preencha o formulário e receba uma análise completa e personalizada.</p>
+          <div class="badges badges--left">
+            <span class="badge">Simulação Gratuita</span>
+            <span class="badge">Resposta Rápida</span>
+            <span class="badge">Sem Compromisso</span>
+          </div>
+        </div>
+        <div class="simulacao-form-wrap">
+      <form class="form reveal" id="contactForm">
+        <div class="form__row">
+          <label class="form__label" for="nome">Nome completo</label>
+          <input type="text" id="nome" placeholder="Seu nome completo" required>
+        </div>
+        <div class="form__row form__row--half">
+          <div>
+            <label class="form__label" for="telefone">Telefone</label>
+            <input type="tel" id="telefone" placeholder="(00) 00000-0000" required>
+          </div>
+          <div>
+            <label class="form__label" for="email">Email</label>
+            <input type="email" id="email" placeholder="seu@email.com" required>
+          </div>
+        </div>
+        <div class="form__row">
+          <label class="form__label" for="valor">Valor do imóvel desejado</label>
+          <input type="text" id="valor" placeholder="R$ 000.000" required>
+        </div>
+        <div class="form__checks">
+          <label><input type="checkbox" required> Li e concordo com os <a href="#">termos e condições</a></label>
+          <label><input type="checkbox"> Desejo receber comunicações sobre o mercado imobiliário</label>
+        </div>
+        <button type="submit" class="btn btn--accent btn--full btn--lg">Solicitar contato</button>
+      </form>
+        </div><!-- simulacao-form-wrap -->
+      </div><!-- simulacao-layout -->
+    </div><!-- container -->
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer__simple">
+      <a href="#" class="footer__logo">
+        <img src="C:/Users/AZX-SDR-001/Documents/BRSLEC/img/logofooter.png" alt="Brasil Solução" style="height:36px; width:auto; object-fit:contain; display:block;">
+      </a>
+      <p class="footer__copy">São José do Rio Preto &mdash; SP &nbsp;|&nbsp; &copy; 2026 Brasil Solução. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    const $ = (s, c = document) => c.querySelectorAll(s);
+
+    // ── Menu mobile ──
+    const ham = document.getElementById('hamburger'), nav = document.getElementById('nav');
+    ham.addEventListener('click', () => { ham.classList.toggle('active'); nav.classList.toggle('open'); });
+    $('a', nav).forEach(a => a.addEventListener('click', () => { ham.classList.remove('active'); nav.classList.remove('open'); }));
+
+    // ── Header scroll ──
+    const hdr = document.getElementById('header');
+    window.addEventListener('scroll', () => hdr.classList.toggle('header--scrolled', scrollY > 40), { passive: true });
+
+    // ── Formulário ──
+    document.getElementById('contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      alert('Obrigado! Entraremos em contato em breve.');
+    });
+
+    // ── Smooth scroll ──
+    $('a[href^="#"]').forEach(a => a.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelector(this.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    }));
+
+    // ── Reveal on scroll ──
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); observer.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    $('.reveal').forEach(el => observer.observe(el));
+
+          // ── Carrossel Infinito CORRIGIDO ──
+  (function() {
+    function initCarousel() {
+      const wrap    = document.querySelector('.carousel-wrap');
+      const track   = document.getElementById('plansTrack');
+      const dotsEl  = document.getElementById('planDots');
+      const btnP    = document.getElementById('prevPlan');
+      const btnN    = document.getElementById('nextPlan');
+      if (!wrap || !track || !dotsEl || !btnP || !btnN) return;
+
+      const originals = Array.from(track.querySelectorAll('.card--plan'));
+      const total     = originals.length;
+      let realIdx = 0, trackIdx = 0, locked = false;
+      const GAP = 28;
+
+      function vis() {
+        return window.innerWidth >= 900 ? 3 : window.innerWidth >= 540 ? 2 : 1;
+      }
+
+      function setWidths() {
+        const v = vis();
+        const gap = v === 1 ? 0 : GAP;
+        const trackPad = parseInt(getComputedStyle(track).paddingLeft) || 0;
+        const w = Math.floor((wrap.clientWidth - gap * (v - 1) - trackPad * 2) / v);
+        Array.from(track.querySelectorAll('.card--plan')).forEach(c => {
+          c.style.width = w + 'px';
+        });
+      }
+
+      function rebuild() {
+        const v = vis();
+        track.innerHTML = '';
+        for (let i = total - v; i < total; i++) track.appendChild(originals[i].cloneNode(true));
+        originals.forEach(c => track.appendChild(c.cloneNode(true)));
+        for (let i = 0; i < v; i++) track.appendChild(originals[i].cloneNode(true));
+        setWidths();
+      }
+
+      function cardW() {
+        const v = vis();
+        const gap = v === 1 ? 0 : GAP;
+        return track.querySelector('.card--plan').offsetWidth + gap;
+      }
+
+      function moveTo(ti, animate) {
+        trackIdx = ti;
+        track.style.transition = animate ? 'transform 0.5s cubic-bezier(.4,0,.2,1)' : 'none';
+        track.style.transform  = 'translateX(-' + (ti * cardW()) + 'px)';
+      }
+
+      function buildDots() {
+        dotsEl.innerHTML = '';
+        for (let i = 0; i < total; i++) {
+          const d = document.createElement('span');
+          d.className = 'carousel-dot' + (i === realIdx ? ' active' : '');
+          d.onclick = () => jumpTo(i);
+          dotsEl.appendChild(d);
+        }
+        markActive();
+      }
+      function markActive() {
+        const cards = Array.from(track.querySelectorAll('.card--plan'));
+        cards.forEach((c, i) => c.classList.remove('active'));
+        const v = vis();
+        const center = trackIdx + Math.floor(v / 2);
+        if (cards[center]) cards[center].classList.add('active');
+      }
+
+      function jumpTo(ri) {
+        realIdx  = ((ri % total) + total) % total;
+        trackIdx = vis() + realIdx;
+        moveTo(trackIdx, true);
+        buildDots();
+      }
+
+      track.addEventListener('transitionend', () => {
+        const v    = vis();
+        const head = v;
+        const tail = v + total;
+        if (trackIdx >= tail) {
+          realIdx = 0; trackIdx = head; moveTo(trackIdx, false);
+        } else if (trackIdx < head) {
+          realIdx = total - 1; trackIdx = tail - 1; moveTo(trackIdx, false);
+        }
+        buildDots();
+        locked = false;
+      });
+
+      function next() {
+        if (locked) return; locked = true;
+        trackIdx++;
+        realIdx = ((trackIdx - vis()) % total + total) % total;
+        moveTo(trackIdx, true); buildDots();
+      }
+
+      function prev() {
+        if (locked) return; locked = true;
+        trackIdx--;
+        realIdx = ((trackIdx - vis()) % total + total) % total;
+        moveTo(trackIdx, true); buildDots();
+      }
+
+      btnN.addEventListener('click', next);
+      btnP.addEventListener('click', prev);
+
+      rebuild();
+      moveTo(vis(), false);
+      realIdx = 0;
+      buildDots();
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { rebuild(); moveTo(vis() + realIdx, false); buildDots(); }, 150);
+      }, { passive: true });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function(){ setTimeout(initCarousel, 80); });
+    } else {
+      setTimeout(initCarousel, 80);
+    }
+  })();
+  </script>
+</body>
+</html>
